@@ -1,3 +1,4 @@
+# BROKEN/WIP: Traefik container configuration is not working yet.
 { config, pkgs, ... }:
 let
   quadlet = config.virtualisation.quadlet;

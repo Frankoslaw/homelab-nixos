@@ -29,6 +29,5 @@ in
     useGlobalPkgs = true;
     useUserPackages = true;
     users.frankoslaw = import ../../home/frankoslaw.nix;
-    users.prod = import ../../home/prod.nix;
   };
 }

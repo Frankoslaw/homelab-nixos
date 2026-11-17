@@ -1,3 +1,4 @@
+# BROKEN/WIP: Forgejo container configuration is not working yet.
 { config, ... }:
 let
   quadlet = config.virtualisation.quadlet;

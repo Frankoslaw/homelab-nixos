@@ -3,9 +3,11 @@
   # Safe, host-independent defaults. Hardware, networking, users, and services
   # belong in a host module so this can be shared across machines.
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
+  nix.settings.trusted-users = [ "frankoslaw" ];
 
   services.openssh = {
     enable = true;
+    openFirewall = true;
     settings = {
       PermitRootLogin = "no";
       PasswordAuthentication = false;

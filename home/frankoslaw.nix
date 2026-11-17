@@ -1,4 +1,4 @@
-{ ... }:
+{ pkgs, ... }:
 {
   home = {
     username = "frankoslaw";
@@ -7,4 +7,5 @@
   };
 
   programs.home-manager.enable = true;
+  home.packages = [ pkgs.fastfetch ];
 }

@@ -5,11 +5,10 @@
     nixosModules.users = import ../modules/nixos/users.nix;
     nixosModules.cockpit = import ../modules/nixos/cockpit.nix;
 
-    # This intentionally generic configuration is for local VM evaluation and
-    # smoke testing. Add hardware and host-specific modules when provisioning.
     nixosConfigurations.vm = inputs.nixpkgs.lib.nixosSystem {
       system = "x86_64-linux";
       modules = [
+        inputs.disko.nixosModules.disko
         inputs.sops-nix.nixosModules.sops
         inputs.home-manager.nixosModules.default
         inputs.quadlet-nix.nixosModules.quadlet
@@ -19,7 +18,22 @@
         }
         ../modules/nixos/base.nix
         ../modules/nixos/users.nix
-        ../hosts/vm.nix
+        ../hosts/vm/disko.nix
+        ../hosts/vm/configuration.nix
+      ];
+    };
+
+    nixosConfigurations.homelab-contabo = inputs.nixpkgs.lib.nixosSystem {
+      system = "x86_64-linux";
+      modules = [
+        inputs.disko.nixosModules.disko
+        inputs.sops-nix.nixosModules.sops
+        inputs.home-manager.nixosModules.default
+        ../modules/nixos/base.nix
+        ../modules/nixos/users.nix
+        ../hosts/contabo/disko.nix
+        ../hosts/contabo/hardware-configuration.nix
+        ../hosts/contabo/configuration.nix
       ];
     };
   };

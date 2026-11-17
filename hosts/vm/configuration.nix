@@ -1,8 +1,9 @@
-{ ... }:
+{ lib, ... }:
 {
-  imports = [ ../modules/nixos/cockpit.nix ];
+  imports = [ ../../modules/nixos/cockpit.nix ];
 
   networking.hostName = "homelab-vm";
+  home-manager.users.prod = import ../../home/prod.nix;
   networking.firewall.allowedTCPPorts = [ 8080 2222 ];
 
   # Forward Traefik and Cockpit to workstation loopback; the guest's reported IP
@@ -34,14 +35,13 @@
     ];
   };
 
-  # Generic VM boot configuration; no physical device assumptions.
-  boot.loader.grub.device = "nodev";
+  # The regular VM runner boots its kernel directly and has its own disk image.
+  virtualisation.vmVariant.boot.loader.grub.enable = lib.mkForce false;
+
+  boot.loader.grub.device = "/dev/vda";
+  boot.loader.grub.devices = lib.mkForce [ "/dev/vda" ];
   boot.loader.grub.enable = true;
   boot.initrd.availableKernelModules = [ "virtio_pci" "virtio_blk" ];
-  fileSystems."/" = {
-    device = "/dev/disk/by-label/nixos";
-    fsType = "ext4";
-  };
 
   services.getty.autologinUser = "root";
   system.stateVersion = "26.05";
