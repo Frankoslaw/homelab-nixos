@@ -77,10 +77,12 @@ in the flake or committed to the secrets submodule. Preserve the host's
 Tailscale state across reinstalls if keeping the same tailnet identity matters.
 
 Cockpit listens on port 9090, but the NixOS firewall allows that port only on
-the Tailscale interface. Open `https://<tailscale-ip>:9090/` after enrollment
-and sign in as `frankoslaw`. The public Contabo address and the VM's QEMU
-loopback forwards do not expose Cockpit. Its login still uses the encrypted
-administrator password even though sudo is passwordless.
+the Tailscale interface. Open `https://<tailscale-ip>:9090/` or the host's
+MagicDNS name after enrollment and sign in as `frankoslaw`. Cockpit checks
+WebSocket requests against the browser's current host, so the configuration
+does not need to list tailnet addresses or names. The public Contabo address
+and the VM's QEMU loopback forwards do not expose Cockpit. Its login still
+uses the encrypted administrator password even though sudo is passwordless.
 
 ## Install and deploy Contabo
 
