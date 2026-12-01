@@ -9,12 +9,6 @@ let
 in
 {
   networking.hostName = "homelab-vm";
-  time.timeZone = "Europe/Warsaw";
-  i18n.defaultLocale = "pl_PL.UTF-8";
-
-  # Reserve 22 for SFTPGo and use 23 for host administration, as on Contabo.
-  services.openssh.ports = [ 23 ];
-  networking.firewall.allowedTCPPorts = [ 22 80 443 2222 ];
 
   # Unprivileged QEMU forwards high workstation ports to the guest services.
   virtualisation.vmVariant.virtualisation = {

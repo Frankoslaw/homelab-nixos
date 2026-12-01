@@ -123,14 +123,15 @@ this transition from a checkout on Contabo with
 The `homelab-2026` Ansible playbooks target an RPM based system and include
 Docker installation. Do not apply them to NixOS. Their `podman_user` role and
 lingering setup are for a later rootless migration. The current NixOS host
-provides Podman, `docker-compose`, and a rootful Podman socket with a
-`/run/docker.sock` compatibility link for the existing Compose socket mounts.
-General CLI tools such as `btop`, `fastfetch`, `rsync`, and `docker-compose`
-are available to both `frankoslaw` and the locked, unprivileged `prod` account.
-The administrator's Home Manager profile supplies `podman-compose`, `sops`,
-`age`, and `just`. Run containers as root and do not add either user to the
-`podman` socket group; access to that socket grants control of rootful
-containers.
+provides rootful Podman and a Docker-compatible socket. General CLI tools,
+including `ripgrep`, `rsync`, `unzip`, and `tmux`, are installed in the shared
+system profile on both hosts. The container module installs the Docker client,
+`docker-compose`, and `podman-compose` as host packages. Home Manager sets
+`DOCKER_HOST=unix:///run/podman/podman.sock` for `frankoslaw` and the locked
+`prod` account. The administrator's profile also supplies `sops`, `age`, and
+`just`. Both users belong to the
+`podman` group so they can run Compose directly. Access to this rootful socket
+grants effective root control of the host; treat both accounts as privileged.
 
 After transferring the `homelab-2026` repository, its runtime `.env` files,
 and its persistent data to the VPS, check the paths and ownership in each
@@ -140,8 +141,14 @@ network and start a stack, for example:
 ```sh
 sudo podman network create proxy
 cd compose/traefik
-sudo docker-compose up -d
+docker-compose -f compose.yml up -d
 ```
+
+Open a new login session after deployment so group membership and Home Manager
+session variables take effect. Check `docker ps` and
+`docker-compose -f compose.yml ps` from that session. The existing Compose
+files mount `/var/run/docker.sock`; Podman's Docker socket compatibility link
+is `/run/docker.sock`, and NixOS maps `/var/run` to `/run`.
 
 Repeat from each stack's directory after checking its dependencies, data, and
 environment. Traefik, Dockge, Diun, Dozzle, and Uptime Kuma mount the

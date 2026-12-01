@@ -7,10 +7,10 @@
   };
 
   programs.home-manager.enable = true;
+  programs.bash.enable = true;
   home.packages = with pkgs; [
     age
     just
-    podman-compose
     sops
   ];
 }

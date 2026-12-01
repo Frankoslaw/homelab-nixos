@@ -25,6 +25,7 @@
         inputs.sops-nix.nixosModules.sops
         inputs.home-manager.nixosModules.default
         ../modules/nixos/base.nix
+        ../modules/nixos/containers.nix
         ../modules/nixos/cockpit.nix
         ../modules/nixos/fail2ban.nix
         ../modules/nixos/tailscale.nix
