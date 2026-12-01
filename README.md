@@ -7,7 +7,8 @@ definitions will move into this flake later.
 
 ## Layout and checks
 
-- `modules/nixos/` contains the shared SSH, account, and password configuration.
+- `modules/nixos/` contains the shared SSH, account, and password configuration,
+  plus the Contabo container and libvirt modules.
 - `hosts/vm/` and `hosts/contabo/` contain host hardware, disks, and networking.
 - `secrets/` is a private Git submodule with encrypted host password hashes.
 - `flake/deploy.nix` configures deploy-rs for Contabo.
@@ -158,3 +159,11 @@ migration repository, while its `quadlets/` files target rootless operation
 and include unfinished Traefik socket activation. Review and adapt the
 container definitions before relying on them for production; this flake
 prepares the host and does not install application units or migrate data.
+
+## QEMU and libvirt
+
+Contabo enables QEMU through libvirt. The `frankoslaw` account belongs to the
+`libvirtd` group and can manage system VMs with
+`virsh -c qemu:///system list --all`. Reconnect after deployment to pick up
+the group membership. Hardware acceleration depends on whether Contabo exposes
+`/dev/kvm` to this VPS.

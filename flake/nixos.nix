@@ -28,6 +28,7 @@
         ../modules/nixos/containers.nix
         ../modules/nixos/cockpit.nix
         ../modules/nixos/fail2ban.nix
+        ../modules/nixos/libvirt.nix
         ../modules/nixos/tailscale.nix
         ../modules/nixos/users.nix
         ../modules/nixos/password.nix
