@@ -1,22 +1,33 @@
 { lib, ... }:
+let
+  forwardPort = hostPort: guestPort: {
+    from = "host";
+    host.address = "127.0.0.1";
+    host.port = hostPort;
+    guest.port = guestPort;
+  };
+in
 {
   networking.hostName = "homelab-vm";
   time.timeZone = "Europe/Warsaw";
   i18n.defaultLocale = "pl_PL.UTF-8";
 
-  # Forward guest SSH to workstation loopback for base-system testing.
+  # Reserve 22 for SFTPGo and use 23 for host administration, as on Contabo.
+  services.openssh.ports = [ 23 ];
+  networking.firewall.allowedTCPPorts = [ 22 80 443 2222 ];
+
+  # Unprivileged QEMU forwards high workstation ports to the guest services.
   virtualisation.vmVariant.virtualisation = {
     memorySize = 6144;
     cores = 2;
     diskSize = 40 * 1024;
     graphics = false;
     forwardPorts = [
-      {
-        from = "host";
-        host.address = "127.0.0.1";
-        host.port = 2222;
-        guest.port = 22;
-      }
+      (forwardPort 8022 22)
+      (forwardPort 8023 23)
+      (forwardPort 8080 80)
+      (forwardPort 8443 443)
+      (forwardPort 2222 2222)
     ];
   };
 

@@ -22,9 +22,12 @@ nix eval --raw .#nixosConfigurations.vm.config.system.build.toplevel.drvPath
 ```
 
 The VM can be built with `nix build .#nixosConfigurations.vm.config.system.build.vm`
-and launched using `./result/bin/run-homelab-vm-vm`. QEMU forwards guest SSH
-port 22 to `127.0.0.1:2222` on the workstation. The VM uses a generated disk;
-its Disko layout is for a separate installation to `/dev/vda`.
+and launched using `./result/bin/run-homelab-vm-vm`. Its guest firewall opens
+TCP 22, 23, 80, 443, and 2222. Host SSH listens on guest port 23; port 22 is
+reserved for SFTPGo. QEMU forwards workstation loopback ports 8022, 8023,
+8080, 8443, and 2222 to those guest ports respectively. For example, use
+`ssh -p 8023 frankoslaw@127.0.0.1` for the VM host. The VM uses a generated
+disk; its Disko layout is for a separate installation to `/dev/vda`.
 
 ## Administrator secrets
 
