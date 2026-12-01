@@ -75,6 +75,8 @@ Open the login URL printed by `tailscale up` and authorize the host. Tailscale
 keeps its machine identity in its local service state. No auth key is embedded
 in the flake or committed to the secrets submodule. Preserve the host's
 Tailscale state across reinstalls if keeping the same tailnet identity matters.
+The host retains its configured DNS resolvers; Tailscale does not replace
+`/etc/resolv.conf`.
 
 Cockpit listens on port 9090, but the NixOS firewall allows that port only on
 the Tailscale interface. Open `https://<tailscale-ip>:9090/` or the host's
