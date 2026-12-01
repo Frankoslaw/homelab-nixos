@@ -134,13 +134,15 @@ system profile on both hosts. The container module installs the Docker client,
 `podman` group so they can run Compose directly. Access to this rootful socket
 grants effective root control of the host; treat both accounts as privileged.
 
+The host creates the external rootful `proxy` network through
+`podman-network-proxy.service` during boot. It is also created when that unit
+starts after a configuration switch, so no manual network command is needed.
+
 After transferring the `homelab-2026` repository, its runtime `.env` files,
 and its persistent data to the VPS, check the paths and ownership in each
-Compose file. From the repository directory, create the shared external
-network and start a stack, for example:
+Compose file. From the repository directory, start a stack, for example:
 
 ```sh
-sudo podman network create proxy
 cd compose/traefik
 docker-compose -f compose.yml up -d
 ```
