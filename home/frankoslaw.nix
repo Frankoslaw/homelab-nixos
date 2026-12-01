@@ -7,5 +7,10 @@
   };
 
   programs.home-manager.enable = true;
-  home.packages = [ pkgs.fastfetch ];
+  home.packages = with pkgs; [
+    age
+    just
+    podman-compose
+    sops
+  ];
 }

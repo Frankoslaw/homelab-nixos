@@ -16,7 +16,36 @@
     dockerSocket.enable = true;
     defaultNetwork.settings.dns_enabled = true;
   };
-  environment.systemPackages = [ pkgs.podman-compose ];
+  # General tools are available to both frankoslaw and the unprivileged prod
+  # account. Socket access remains restricted to root and the podman group.
+  environment.systemPackages = with pkgs; [
+    btop
+    curl
+    docker-compose
+    fastfetch
+    fd
+    file
+    git
+    htop
+    jq
+    lsof
+    nano
+    ripgrep
+    rsync
+    tmux
+    tree
+    unzip
+    vim
+    wget
+    whois
+  ];
+
+  users.users.prod = {
+    isNormalUser = true;
+    uid = 1001;
+    description = "Unprivileged production service account";
+    hashedPassword = "!";
+  };
 
   # Contabo assigned a static IPv4; DHCP left ens18 with only 169.254.x.x.
   networking.useDHCP = false;

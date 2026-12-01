@@ -90,10 +90,14 @@ password when confirming activation and can otherwise roll back the change.
 The `homelab-2026` Ansible playbooks target an RPM based system and include
 Docker installation. Do not apply them to NixOS. Their `podman_user` role and
 lingering setup are for a later rootless migration. The current NixOS host
-provides Podman, `podman-compose`, and a rootful Podman socket with a
+provides Podman, `docker-compose`, and a rootful Podman socket with a
 `/run/docker.sock` compatibility link for the existing Compose socket mounts.
-Run the containers as root and do not add `frankoslaw` to the `podman` socket
-group; access to that socket grants control of rootful containers.
+General CLI tools such as `btop`, `fastfetch`, `rsync`, and `docker-compose`
+are available to both `frankoslaw` and the locked, unprivileged `prod` account.
+The administrator's Home Manager profile supplies `podman-compose`, `sops`,
+`age`, and `just`. Run containers as root and do not add either user to the
+`podman` socket group; access to that socket grants control of rootful
+containers.
 
 After transferring the `homelab-2026` repository, its runtime `.env` files,
 and its persistent data to the VPS, check the paths and ownership in each
@@ -103,7 +107,7 @@ network and start a stack, for example:
 ```sh
 sudo podman network create proxy
 cd compose/traefik
-sudo podman compose up -d
+sudo docker-compose up -d
 ```
 
 Repeat from each stack's directory after checking its dependencies, data, and
