@@ -7,8 +7,8 @@ definitions will move into this flake later.
 
 ## Layout and checks
 
-- `modules/nixos/` contains the shared SSH, account, and password configuration,
-  plus the Contabo container and libvirt modules.
+- `modules/nixos/` contains shared SSH, account, password, and small-host
+  resource settings, plus the Contabo container and libvirt modules.
 - `hosts/vm/` and `hosts/contabo/` contain host hardware, disks, and networking.
 - `secrets/` is a private Git submodule with encrypted host password hashes.
 - `flake/deploy.nix` configures deploy-rs for Contabo.
@@ -30,6 +30,11 @@ reserved for SFTPGo. QEMU forwards workstation loopback ports 8022, 8023,
 `ssh -p 8023 frankoslaw@127.0.0.1` for the VM host. Cockpit has no QEMU port
 forward and is accessible through Tailscale after enrollment. The VM uses a
 generated disk; its Disko layout is for a separate installation to `/dev/vda`.
+
+Both hosts use zstd-compressed zram swap capped at half of RAM, keep the system
+journal within 512 MiB, and collect Nix generations older than 7 days once a
+week. This gives small machines room for temporary memory spikes while keeping
+disk use bounded.
 
 ## Administrator secrets
 

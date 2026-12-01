@@ -10,6 +10,7 @@
         ../modules/nixos/base.nix
         ../modules/nixos/cockpit.nix
         ../modules/nixos/fail2ban.nix
+        ../modules/nixos/low-resource.nix
         ../modules/nixos/tailscale.nix
         ../modules/nixos/users.nix
         ../modules/nixos/password.nix
@@ -29,6 +30,7 @@
         ../modules/nixos/cockpit.nix
         ../modules/nixos/fail2ban.nix
         ../modules/nixos/libvirt.nix
+        ../modules/nixos/low-resource.nix
         ../modules/nixos/tailscale.nix
         ../modules/nixos/users.nix
         ../modules/nixos/password.nix
