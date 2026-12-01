@@ -3,6 +3,7 @@
   flake.deploy.nodes.homelab-contabo = {
     hostname = "158.220.101.151";
     sshUser = "frankoslaw";
+    sshOpts = [ "-p" "23" ];
     interactiveSudo = true;
     remoteBuild = true;
     profiles.system = {

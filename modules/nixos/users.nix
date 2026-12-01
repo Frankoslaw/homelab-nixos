@@ -15,15 +15,6 @@ in
 
   users.users.root.hashedPassword = "!";
 
-  users.users.prod = {
-    isNormalUser = true;
-    uid = 1001;
-    description = "Unprivileged production container account";
-    # Keep the user's systemd services and rootless containers running after logout.
-    linger = true;
-    autoSubUidGidRange = true;
-  };
-
   home-manager = {
     useGlobalPkgs = true;
     useUserPackages = true;
