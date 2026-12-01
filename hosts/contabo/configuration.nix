@@ -4,6 +4,9 @@
   time.timeZone = "Europe/Warsaw";
   i18n.defaultLocale = "pl_PL.UTF-8";
 
+  # deploy-rs builds on this host over SSH as frankoslaw.
+  nix.settings.trusted-users = [ "frankoslaw" ];
+
   # SFTPGo uses public port 22, so the host SSH daemon listens on 23.
   services.openssh.ports = [ 23 ];
   networking.firewall.allowedTCPPorts = [ 22 80 443 2222 ];
