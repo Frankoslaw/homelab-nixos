@@ -14,8 +14,7 @@ in
 
   # Reserve 22 for SFTPGo and use 23 for host administration, as on Contabo.
   services.openssh.ports = [ 23 ];
-  networking.firewall.allowedTCPPorts = [ 22 80 443 2222 9090 ];
-  services.cockpit.allowed-origins = [ "https://127.0.0.1:9090" ];
+  networking.firewall.allowedTCPPorts = [ 22 80 443 2222 ];
 
   # Unprivileged QEMU forwards high workstation ports to the guest services.
   virtualisation.vmVariant.virtualisation = {
@@ -29,7 +28,6 @@ in
       (forwardPort 8080 80)
       (forwardPort 8443 443)
       (forwardPort 2222 2222)
-      (forwardPort 9090 9090)
     ];
   };
 

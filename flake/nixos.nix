@@ -9,6 +9,8 @@
         inputs.home-manager.nixosModules.default
         ../modules/nixos/base.nix
         ../modules/nixos/cockpit.nix
+        ../modules/nixos/fail2ban.nix
+        ../modules/nixos/tailscale.nix
         ../modules/nixos/users.nix
         ../modules/nixos/password.nix
         ../hosts/vm/disko.nix
@@ -24,6 +26,8 @@
         inputs.home-manager.nixosModules.default
         ../modules/nixos/base.nix
         ../modules/nixos/cockpit.nix
+        ../modules/nixos/fail2ban.nix
+        ../modules/nixos/tailscale.nix
         ../modules/nixos/users.nix
         ../modules/nixos/password.nix
         ../hosts/contabo/disko.nix

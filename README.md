@@ -23,12 +23,12 @@ nix eval --raw .#nixosConfigurations.vm.config.system.build.toplevel.drvPath
 
 The VM can be built with `nix build .#nixosConfigurations.vm.config.system.build.vm`
 and launched using `./result/bin/run-homelab-vm-vm`. Its guest firewall opens
-TCP 22, 23, 80, 443, 2222, and 9090. Host SSH listens on guest port 23; port
-22 is reserved for SFTPGo. QEMU forwards workstation loopback ports 8022,
-8023, 8080, 8443, 2222, and 9090 to those guest ports respectively. For
-example, use
-`ssh -p 8023 frankoslaw@127.0.0.1` for the VM host. The VM uses a generated
-disk; its Disko layout is for a separate installation to `/dev/vda`.
+TCP 22, 23, 80, 443, and 2222. Host SSH listens on guest port 23; port 22 is
+reserved for SFTPGo. QEMU forwards workstation loopback ports 8022, 8023,
+8080, 8443, and 2222 to those guest ports respectively. For example, use
+`ssh -p 8023 frankoslaw@127.0.0.1` for the VM host. Cockpit has no QEMU port
+forward and is accessible through Tailscale after enrollment. The VM uses a
+generated disk; its Disko layout is for a separate installation to `/dev/vda`.
 
 ## Administrator secrets
 
@@ -57,6 +57,31 @@ Set `frankoslaw-password` to the hash. The existing OS may use a different
 SSH port; set `NIX_SSHOPTS` accordingly. Commit encrypted files in the
 submodule and then commit its updated pointer here before deploying.
 
+## Host protection and Tailscale
+
+Fail2Ban protects host SSH on port 23 on both hosts. It uses the systemd
+journal, bans after three failures within ten minutes, and keeps a ban for
+48 hours. The NixOS module follows the declared OpenSSH port automatically.
+
+Tailscale is enabled on both hosts, with UDP 41641 open for direct peer
+connections. Enrollment is a one-time interactive action on each host:
+
+```sh
+sudo tailscale up
+tailscale ip -4
+```
+
+Open the login URL printed by `tailscale up` and authorize the host. Tailscale
+keeps its machine identity in its local service state. No auth key is embedded
+in the flake or committed to the secrets submodule. Preserve the host's
+Tailscale state across reinstalls if keeping the same tailnet identity matters.
+
+Cockpit listens on port 9090, but the NixOS firewall allows that port only on
+the Tailscale interface. Open `https://<tailscale-ip>:9090/` after enrollment
+and sign in as `frankoslaw`. The public Contabo address and the VM's QEMU
+loopback forwards do not expose Cockpit. Its login still uses the encrypted
+administrator password even though sudo is passwordless.
+
 ## Install and deploy Contabo
 
 The Contabo layout erases `/dev/sda` and creates BIOS, EFI, and ext4 root
@@ -72,10 +97,8 @@ nix run github:nix-community/nixos-anywhere -- \
   --target-host root@158.220.101.151
 ```
 
-The installed firewall opens TCP 23 for host SSH, 22 for SFTPGo, 80 and 443
-for Traefik, 2222 for Forgejo SSH, and 9090 for Cockpit. Open Cockpit at
-`https://158.220.101.151:9090/` (or `https://127.0.0.1:9090/` for the VM).
-Forgejo's web port 3000 remains inside
+The installed public firewall opens TCP 23 for host SSH, 22 for SFTPGo, 80 and
+443 for Traefik, and 2222 for Forgejo SSH. Forgejo's web port 3000 remains inside
 the container network. Before applying this to an existing NixOS host, keep
 an independent console session available and verify SSH access on port 23.
 

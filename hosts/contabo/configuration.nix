@@ -9,8 +9,7 @@
 
   # SFTPGo uses public port 22, so the host SSH daemon listens on 23.
   services.openssh.ports = [ 23 ];
-  networking.firewall.allowedTCPPorts = [ 22 80 443 2222 9090 ];
-  services.cockpit.allowed-origins = [ "https://158.220.101.151:9090" ];
+  networking.firewall.allowedTCPPorts = [ 22 80 443 2222 ];
   services.cockpit.plugins = [ pkgs.cockpit-podman ];
 
   # Rootful Podman and its Docker-compatible socket support the migration's
