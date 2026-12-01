@@ -10,11 +10,10 @@ in
     isNormalUser = true;
     description = "Homelab administrator";
     extraGroups = [ "wheel" ];
-    hashedPassword = "$6$Homelab2026$k6Izj2qBzLO6vvzjgIDv.Rz.RRPNb2fTvtqV/QzseHB4pGwbFqONl5jj0Ve3OFiwCPrK2PQ0yZewrVwmv8jeF/";
     openssh.authorizedKeys.keys = [ authorizedKey ];
   };
 
-  users.users.root.hashedPassword = "$6$Homelab2026$k6Izj2qBzLO6vvzjgIDv.Rz.RRPNb2fTvtqV/QzseHB4pGwbFqONl5jj0Ve3OFiwCPrK2PQ0yZewrVwmv8jeF/";
+  users.users.root.hashedPassword = "!";
 
   users.users.prod = {
     isNormalUser = true;

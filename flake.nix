@@ -2,6 +2,7 @@
   description = "Deterministic NixOS configuration for a homelab";
 
   inputs = {
+    self.submodules = true;
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
     flake-parts.url = "github:hercules-ci/flake-parts";
     systems.url = "github:nix-systems/default-linux";
@@ -28,8 +29,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # Add your private secrets flake here once its repository URL is known,
-    # for example: secrets.url = "git+ssh://git@github.com/USER/nixos-secrets";
   };
 
   outputs = inputs@{ flake-parts, ... }:
@@ -45,7 +44,7 @@
       perSystem = { pkgs, ... }: {
         formatter = pkgs.nixfmt;
         devShells.default = pkgs.mkShellNoCC {
-          packages = with pkgs; [ deploy-rs sops age ];
+          packages = with pkgs; [ deploy-rs sops age ssh-to-age just whois ];
         };
       };
     };

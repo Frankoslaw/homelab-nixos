@@ -18,6 +18,7 @@
         }
         ../modules/nixos/base.nix
         ../modules/nixos/users.nix
+        ../modules/nixos/password.nix
         ../hosts/vm/disko.nix
         ../hosts/vm/configuration.nix
       ];
@@ -31,6 +32,7 @@
         inputs.home-manager.nixosModules.default
         ../modules/nixos/base.nix
         ../modules/nixos/users.nix
+        ../modules/nixos/password.nix
         ../hosts/contabo/disko.nix
         ../hosts/contabo/hardware-configuration.nix
         ../hosts/contabo/configuration.nix

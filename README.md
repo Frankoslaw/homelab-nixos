@@ -21,7 +21,7 @@ Add each new machine as a host module with its own disk layout and hardware
 configuration.
 
 The shared base enables OpenSSH with public key authentication only and root
-login disabled. The `frankoslaw` account is in `wheel`, can use passwordless
+login disabled. The `frankoslaw` account is in `wheel`, uses a password for
 sudo, and gets `fastfetch` through Home Manager. SSH is restricted to
 `frankoslaw` on both hosts; root SSH login is disabled after installation.
 Deploy-rs connects as `frankoslaw`. `prod` has
@@ -63,12 +63,52 @@ Linux build machine with QEMU available. The VM forwards Cockpit to
 
 ## Secrets
 
-The sops-nix NixOS module is loaded into the VM configuration and the
-`sops`, `age`, and `deploy-rs` tools are available in the development shell.
-The separate private secrets flake is not connected yet because its repository
-URL was not provided. Add that URL as the `secrets` input in `flake.nix`, then
-have host modules point `sops.defaultSopsFile` at encrypted files from that
-input. Keep decryption keys out of this repository and out of the Nix store.
+Encrypted `*.sops.yaml` files live in the `secrets` Git submodule. Each host
+file has two age recipients: the desktop key at
+`~/.config/sops/age/keys.txt` and that host's SSH Ed25519 host key. The desktop
+key is created by the bootstrap script and must be backed up outside this
+repository. The host's private SSH key must persist across reinstalls; a new
+host key requires rekeying the corresponding sops file before deployment.
+`.envrc` exports `SOPS_AGE_KEY_FILE`, and `.sopsrc` points the VS Code SOPS
+extension at the same desktop key.
+
+For Contabo, with its SSH host key already trusted in `known_hosts`:
+
+```sh
+just bootstrap-secrets homelab-contabo frankoslaw@158.220.101.151
+```
+
+For a new host, bootstrap encrypts `secrets/template.yaml`, which contains a
+blank `frankoslaw-password` field. It does not create passwords. Running it
+again checks both recipients and
+does not modify the desktop key or encrypted file. To add the password hash
+manually, generate a yescrypt hash, then edit the encrypted file with SOPS:
+
+```sh
+nix develop path:. -c mkpasswd -m yescrypt
+nix develop path:. -c sops secrets/homelab-contabo.sops.yaml
+```
+
+Replace the blank `frankoslaw-password` value with the generated hash in the
+decrypted YAML and save it. This field must contain the yescrypt hash, not the
+plain password. Save the password itself in your password manager.
+Bootstrap preserves existing encrypted host files on reruns.
+
+For a new VM, copy its `/etc/ssh/ssh_host_ed25519_key.pub` to a local file and
+run:
+
+```sh
+just bootstrap-secrets-from-key homelab-vm ./vm-host-key.pub
+```
+
+Edit `secrets/homelab-vm.sops.yaml` with SOPS to add the VM password hash.
+
+The password module is enabled on both hosts. Activation stops before user
+accounts are updated if the decrypted value is not a yescrypt hash. Commit
+each encrypted file in the submodule, then commit
+the updated submodule pointer in this repository before deploying. Keep both
+private keys out of Git and the Nix store. Root is locked for password login
+on both hosts.
 
 ## Deployments
 
@@ -104,11 +144,31 @@ The generated file omits filesystem declarations; Disko supplies `/` and
 in the installation command applies to the existing OS or installer only.
 
 For all subsequent deployments, deploy-rs logs in as `frankoslaw`, builds on
-Contabo, and uses passwordless sudo to activate the system:
+Contabo, and prompts for the sudo password to activate the system:
 
 ```sh
 nix develop path:. -c deploy path:.#homelab-contabo
 ```
+
+### Changing the administrator password
+
+Deploy-rs asks for the sudo password once and reuses it when confirming the
+deployment. A deployment that changes that password can activate successfully
+but fail confirmation because the supplied password is no longer valid. The
+automatic rollback then restores the previous generation.
+
+Before deploying a changed password hash, set the matching password on the
+running host. From the workstation, run:
+
+```sh
+ssh -t frankoslaw@158.220.101.151 'sudo passwd frankoslaw'
+nix develop path:. -c deploy path:.#homelab-contabo
+```
+
+Enter the same new password for `passwd` and at the deploy-rs sudo prompt.
+The deployed SOPS hash must have been generated from that password. Keep
+deploy-rs rollback enabled for this transition. After deployment, verify
+password-protected sudo in a fresh SSH session.
 
 From a clone of this repository on Contabo, `frankoslaw` can also run
 `sudo nixos-rebuild switch --flake path:.#homelab-contabo`. Run `fastfetch`

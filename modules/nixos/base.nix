@@ -17,7 +17,7 @@
     };
   };
 
-  security.sudo.wheelNeedsPassword = false;
+  security.sudo.wheelNeedsPassword = true;
 
   virtualisation.podman = {
     enable = true;
