@@ -15,6 +15,19 @@ in
 
   users.users.root.hashedPassword = "!";
 
+  # Keep wheel password protected; only this administrator has passwordless sudo.
+  security.sudo.extraRules = [
+    {
+      users = [ "frankoslaw" ];
+      commands = [
+        {
+          command = "ALL";
+          options = [ "NOPASSWD" ];
+        }
+      ];
+    }
+  ];
+
   home-manager = {
     useGlobalPkgs = true;
     useUserPackages = true;

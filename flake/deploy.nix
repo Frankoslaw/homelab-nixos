@@ -4,7 +4,7 @@
     hostname = "158.220.101.151";
     sshUser = "frankoslaw";
     sshOpts = [ "-p" "23" ];
-    interactiveSudo = true;
+    interactiveSudo = false;
     remoteBuild = true;
     profiles.system = {
       user = "root";

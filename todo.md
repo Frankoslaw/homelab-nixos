@@ -2,7 +2,7 @@
 
 - Verify the encrypted host password file can be decrypted with each host's
   preserved SSH private key. Back up the workstation age key outside Git.
-- Boot the VM and check SSH, password-protected sudo, and activation before a
+- Boot the VM and check SSH, Cockpit, passwordless sudo, and activation before a
   Contabo installation.
 - Verify Contabo's `/dev/sda`, `ens18`, IPv4 gateway, and host SSH key before
   reinstalling or deploying. Test the port 23 login through an independent

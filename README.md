@@ -23,17 +23,19 @@ nix eval --raw .#nixosConfigurations.vm.config.system.build.toplevel.drvPath
 
 The VM can be built with `nix build .#nixosConfigurations.vm.config.system.build.vm`
 and launched using `./result/bin/run-homelab-vm-vm`. Its guest firewall opens
-TCP 22, 23, 80, 443, and 2222. Host SSH listens on guest port 23; port 22 is
-reserved for SFTPGo. QEMU forwards workstation loopback ports 8022, 8023,
-8080, 8443, and 2222 to those guest ports respectively. For example, use
+TCP 22, 23, 80, 443, 2222, and 9090. Host SSH listens on guest port 23; port
+22 is reserved for SFTPGo. QEMU forwards workstation loopback ports 8022,
+8023, 8080, 8443, 2222, and 9090 to those guest ports respectively. For
+example, use
 `ssh -p 8023 frankoslaw@127.0.0.1` for the VM host. The VM uses a generated
 disk; its Disko layout is for a separate installation to `/dev/vda`.
 
 ## Administrator secrets
 
 Both hosts use a yescrypt hash in `secrets/<hostname>.sops.yaml` for the
-`frankoslaw` password. The administrator needs this password for sudo. Root
-password login and root SSH login are disabled. The encrypted files have two
+`frankoslaw` password. It is used for Cockpit login; sudo is passwordless for
+`frankoslaw` only. Root password login and root SSH login are disabled. The
+encrypted files have two
 age recipients: the workstation key at `~/.config/sops/age/keys.txt` and the
 host's SSH Ed25519 host key. Back up the workstation key and preserve each
 host's SSH private key across reinstalls. Rekey the encrypted file if a host
@@ -71,22 +73,23 @@ nix run github:nix-community/nixos-anywhere -- \
 ```
 
 The installed firewall opens TCP 23 for host SSH, 22 for SFTPGo, 80 and 443
-for Traefik, and 2222 for Forgejo SSH. Forgejo's web port 3000 remains inside
+for Traefik, 2222 for Forgejo SSH, and 9090 for Cockpit. Open Cockpit at
+`https://158.220.101.151:9090/` (or `https://127.0.0.1:9090/` for the VM).
+Forgejo's web port 3000 remains inside
 the container network. Before applying this to an existing NixOS host, keep
 an independent console session available and verify SSH access on port 23.
 
-Subsequent deployments build on Contabo and prompt for the administrator sudo
-password:
+Subsequent deployments build on Contabo and use passwordless sudo:
 
 ```sh
 nix develop -c deploy .#homelab-contabo
 ssh -p 23 frankoslaw@158.220.101.151
 ```
 
-When changing the password hash, first set the matching password on the
-running host using `ssh -t -p 23 frankoslaw@158.220.101.151 'sudo passwd
-frankoslaw'`. Then deploy with that password. Deploy-rs reuses the supplied
-password when confirming activation and can otherwise roll back the change.
+If the currently running generation still requires a sudo password, apply
+this transition from a checkout on Contabo with
+`sudo nixos-rebuild switch --flake path:.#homelab-contabo` first. Then confirm
+`sudo -n true` succeeds as `frankoslaw` and use deploy-rs for later changes.
 
 ## Manual rootful container deployment
 

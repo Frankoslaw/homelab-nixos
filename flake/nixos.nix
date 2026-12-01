@@ -8,6 +8,7 @@
         inputs.sops-nix.nixosModules.sops
         inputs.home-manager.nixosModules.default
         ../modules/nixos/base.nix
+        ../modules/nixos/cockpit.nix
         ../modules/nixos/users.nix
         ../modules/nixos/password.nix
         ../hosts/vm/disko.nix
@@ -22,6 +23,7 @@
         inputs.sops-nix.nixosModules.sops
         inputs.home-manager.nixosModules.default
         ../modules/nixos/base.nix
+        ../modules/nixos/cockpit.nix
         ../modules/nixos/users.nix
         ../modules/nixos/password.nix
         ../hosts/contabo/disko.nix
